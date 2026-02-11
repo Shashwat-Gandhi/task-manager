@@ -617,7 +617,7 @@ body {
 .stress-4 ~ #stress-label,
 .stress-4 + .character-shadow + #stress-label { color: #ef5350; }
 
-/* ===== BOULDER FIELD (stacked above the man) ===== */
+/* ===== BOULDER FIELD (stacked above the plank) ===== */
 #boulder-field {
     position: relative;
     width: 280px;
@@ -628,8 +628,104 @@ body {
     align-items: flex-end;
     gap: 2px;
     padding: 5px;
-    margin-bottom: -5px;
+    margin-bottom: 0px;
     z-index: 5;
+}
+
+/* ===== WOODEN PLANK ===== */
+#plank {
+    position: relative;
+    width: 200px;
+    height: 14px;
+    margin-bottom: -2px;
+    z-index: 6;
+    flex-shrink: 0;
+}
+
+.plank-board {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #a1724a 0%, #8d5e3c 40%, #7a4f32 70%, #6d4428 100%);
+    border-radius: 4px 4px 3px 3px;
+    border: 2px solid #5d3a1a;
+    border-top-color: #b8865c;
+    box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Wood grain lines */
+.plank-grain {
+    position: absolute;
+    height: 1px;
+    background: rgba(93, 58, 26, 0.4);
+    border-radius: 1px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.plank-grain-1 {
+    top: 4px;
+    left: 8px;
+    width: 60%;
+}
+
+.plank-grain-2 {
+    top: 8px;
+    left: 15px;
+    width: 50%;
+}
+
+.plank-grain-3 {
+    top: 6px;
+    left: 55%;
+    width: 35%;
+}
+
+/* Plank edge nubs — ends that stick out */
+.plank-board::before,
+.plank-board::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    width: 6px;
+    height: 8px;
+    background: #7a4f32;
+    border-radius: 2px;
+    border: 1px solid #5d3a1a;
+}
+
+.plank-board::before {
+    left: -4px;
+}
+
+.plank-board::after {
+    right: -4px;
+}
+
+/* Stress makes the plank bow/sag slightly */
+#character-boulder-area.stress-2 #plank .plank-board {
+    border-radius: 4px 4px 6px 6px;
+}
+
+#character-boulder-area.stress-3 #plank .plank-board {
+    border-radius: 4px 4px 8px 8px;
+    box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+}
+
+#character-boulder-area.stress-4 #plank .plank-board {
+    border-radius: 4px 4px 10px 10px;
+    box-shadow:
+        0 5px 10px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.4);
 }
 
 /* ===== BOULDER ===== */
@@ -1309,6 +1405,7 @@ body {
 @media (max-width: 768px) {
     #character-boulder-area { left: 50%; }
     #boulder-field { width: 220px; }
+    #plank { width: 160px; }
     #machine { right: 1%; }
     .machine-body { width: 120px; height: 140px; }
     .machine-top { width: 90px; left: 15px; }

@@ -249,9 +249,12 @@ class BoulderTaskManager {
         else stress = 4;
 
         const character = document.getElementById('character');
+        const area = document.getElementById('character-boulder-area');
         // Remove all stress classes
         character.classList.remove('stress-0', 'stress-1', 'stress-2', 'stress-3', 'stress-4');
         character.classList.add(`stress-${stress}`);
+        area.classList.remove('stress-0', 'stress-1', 'stress-2', 'stress-3', 'stress-4');
+        area.classList.add(`stress-${stress}`);
 
         // Update stress label
         const label = document.getElementById('stress-label');
