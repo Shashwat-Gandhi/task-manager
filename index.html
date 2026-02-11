@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boulder Task Manager</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fredoka+One&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Sky & Background -->
+        <div id="sky">
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <div class="cloud cloud-3"></div>
+        </div>
+
+        <!-- Main Scene -->
+        <div id="scene">
+            <!-- Rubble Pit (left side, behind the man) -->
+            <div id="rubble-pit" title="Click to view completed tasks">
+                <div class="pit-label">RUBBLE PIT</div>
+                <div id="rubble-rocks"></div>
+                <div class="pit-glow"></div>
+            </div>
+
+            <!-- The Character -->
+            <div id="character">
+                <div class="character-body">
+                    <div class="hard-hat"></div>
+                    <div class="head">
+                        <div class="eye left-eye"></div>
+                        <div class="eye right-eye"></div>
+                        <div class="mouth"></div>
+                    </div>
+                    <div class="torso"></div>
+                    <div class="arm left-arm"></div>
+                    <div class="arm right-arm"></div>
+                    <div class="leg left-leg"></div>
+                    <div class="leg right-leg"></div>
+                </div>
+                <div class="character-shadow"></div>
+            </div>
+
+            <!-- Boulder Field -->
+            <div id="boulder-field">
+                <!-- Boulders will be dynamically added here -->
+            </div>
+
+            <!-- The Machine -->
+            <div id="machine">
+                <div class="machine-body">
+                    <div class="machine-top">
+                        <div class="smoke-stack">
+                            <div class="smoke" id="smoke-1"></div>
+                            <div class="smoke" id="smoke-2"></div>
+                            <div class="smoke" id="smoke-3"></div>
+                        </div>
+                    </div>
+                    <div class="machine-face">
+                        <div class="machine-display">
+                            <span id="machine-status">IDLE</span>
+                        </div>
+                    </div>
+                    <div class="machine-chute"></div>
+                    <div class="gear gear-1"></div>
+                    <div class="gear gear-2"></div>
+                </div>
+                <div class="machine-label">TASK-O-MATIC 3000</div>
+            </div>
+
+            <!-- Ground -->
+            <div id="ground">
+                <div class="ground-detail"></div>
+            </div>
+        </div>
+
+        <!-- UI Overlay -->
+        <div id="ui-overlay">
+            <div id="top-bar">
+                <h1>⛏️ BOULDER TASKS</h1>
+                <div id="stats">
+                    <span id="active-count">0 Active</span>
+                    <span id="completed-count">0 Crushed</span>
+                </div>
+            </div>
+            <button id="add-task-btn" title="Spit out a new boulder!">+ NEW BOULDER</button>
+        </div>
+
+        <!-- Add Task Modal -->
+        <div id="modal-overlay" class="hidden">
+            <div id="add-task-modal">
+                <h2>🪨 Create New Boulder</h2>
+                <form id="task-form">
+                    <div class="form-group">
+                        <label for="task-name">Task Name</label>
+                        <input type="text" id="task-name" placeholder="e.g. Clean your room" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority">Boulder Size (Priority)</label>
+                        <select id="task-priority">
+                            <option value="small">🪨 Small (Low priority)</option>
+                            <option value="medium" selected>🪨 Medium (Normal)</option>
+                            <option value="large">🪨 Large (High priority)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-recurring">Recurring?</label>
+                        <select id="task-recurring">
+                            <option value="0">No - One time only</option>
+                            <option value="1">Every day</option>
+                            <option value="2">Every 2 days</option>
+                            <option value="3">Every 3 days</option>
+                            <option value="5">Every 5 days</option>
+                            <option value="7">Every week</option>
+                            <option value="14">Every 2 weeks</option>
+                            <option value="30">Every month</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-category">Category</label>
+                        <select id="task-category">
+                            <option value="general">🏔️ General</option>
+                            <option value="health">💪 Health</option>
+                            <option value="work">💼 Work</option>
+                            <option value="home">🏠 Home</option>
+                            <option value="learning">📚 Learning</option>
+                            <option value="social">👥 Social</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="cancel-btn">Cancel</button>
+                        <button type="submit" id="create-btn">🏭 Spit it out!</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Task Detail Modal (when clicking a boulder) -->
+        <div id="detail-overlay" class="hidden">
+            <div id="task-detail-modal">
+                <h2 id="detail-title"></h2>
+                <div id="detail-info"></div>
+                <div class="detail-actions">
+                    <button id="complete-task-btn">✅ CRUSH IT!</button>
+                    <button id="close-detail-btn">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rubble View Modal -->
+        <div id="rubble-overlay" class="hidden">
+            <div id="rubble-modal">
+                <h2>🪨 Crushed Rubble - Completed Tasks</h2>
+                <div id="rubble-list"></div>
+                <button id="close-rubble-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
