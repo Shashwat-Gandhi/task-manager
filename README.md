@@ -1,6 +1,6 @@
 # 🪨 Boulder Tasks
 
-> A gamified task manager where your to-dos are boulders standing in front of a little man — and he needs your help to crush them.
+> A gamified task manager where your to-dos are boulders stacked on top of a little man — and he needs your help to crush them before they crush him.
 
 ![HTML](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
@@ -11,7 +11,7 @@
 
 ## 💡 The Concept
 
-You're a small man in a hard hat. In front of you: **boulders** — each one a task you need to do. Behind the boulders sits the **TASK-O-MATIC 3000**, a machine that keeps spitting out new boulders (recurring tasks) on a schedule. If you don't crush a recurring boulder in time, the machine spits out another one that **merges** into the existing boulder, making it bigger and harder to ignore.
+You're a small man in a hard hat. Piled on top of you: **boulders** — each one a task you need to do. The more boulders you add, the more he **buckles under the weight**: his knees bend, his arms tremble, sweat drips from his face, and he screams for help. Behind the boulders sits the **TASK-O-MATIC 3000**, a machine that keeps spitting out new boulders (recurring tasks) on a schedule. If you don't crush a recurring boulder in time, the machine spits out another one that **merges** into the existing boulder, making it bigger and harder to ignore.
 
 When you finally complete a task, the boulder gets **crushed** with a satisfying animation, rolls behind the man, and falls into the **Rubble Pit** — a graveyard of everything you've conquered. Click the pit anytime to look back at all your completed tasks.
 
@@ -49,9 +49,15 @@ When you finally complete a task, the boulder gets **crushed** with a satisfying
 - Your personal history of conquered boulders
 
 ### 🎮 The Scene
-- Animated **pixel-art character** with a hard hat, blinking eyes, and swaying arms
+- Animated **pixel-art character** with a hard hat, expressive eyes, and arms raised holding boulders
+- **5 stress levels** — as total weight grows, the character reacts:
+  - 💤 *Chillin'* — no boulders, arms relaxed, happy face
+  - 😊 *I got this* — light load, slight arm raise, confident
+  - 😰 *Getting heavy...* — moderate load, trembling arms, sweat drops, worried eyes
+  - 😫 *Can't hold much longer!* — heavy load, buckling knees, grimacing, panic eyes
+  - 🆘 *HELP ME!* — overloaded, shaking violently, screaming, wide terror-eyes, full sweat
+- Boulders **stack directly on the character** in a pile — not scattered around the scene
 - Drifting clouds across a dusk sky
-- Boulders scattered naturally with random rotation and collision-aware positioning
 - Overdue recurring boulders **pulse red** to grab attention
 - Fully responsive — works on desktop and mobile
 
@@ -124,6 +130,22 @@ When boulders merge (same name or recurring re-fire), their weights **add up**:
 "Clean room" (Small, wt:1) + "Clean room" (Medium, wt:2) = "Clean room" (Large, wt:3)
 "Clean room" (Large, wt:3) + "Clean room" (Large, wt:3) = "Clean room" (Massive, wt:6)
 ```
+
+---
+
+## 😰 Stress System
+
+The character's visual state changes based on the **total weight** of all active boulders:
+
+| Total Weight | Stress Level | Character Reaction |
+|-------------|-------------|-------------------|
+| 0 | 💤 Chillin' | Relaxed idle, arms down, smiling |
+| 1–3 | 😊 I got this | Arms slightly raised, confident stance |
+| 4–8 | 😰 Getting heavy... | Trembling arms, sweat drops, worried eyes |
+| 9–15 | 😫 Can't hold much longer! | Buckling knees, grimacing, panic pupils |
+| 16+ | 🆘 HELP ME! | Violent shaking, screaming, wide eyes, full sweat |
+
+The stress label updates in real time below the character. Crush boulders to reduce weight and calm him down!
 
 ---
 

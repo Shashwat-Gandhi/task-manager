@@ -105,31 +105,119 @@ body {
         radial-gradient(ellipse 9px 4px at 90% 25%, #6d4c3a 50%, transparent 50%);
 }
 
-/* ===== CHARACTER ===== */
-#character {
+/* ===== CHARACTER + BOULDER AREA ===== */
+#character-boulder-area {
     position: absolute;
     bottom: 25%;
-    left: 18%;
-    z-index: 10;
+    left: 50%;
     transform: translateX(-50%);
-    animation: idle 2s ease-in-out infinite;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
-@keyframes idle {
-    0%, 100% { transform: translateX(-50%) translateY(0); }
-    50% { transform: translateX(-50%) translateY(-3px); }
+/* ===== CHARACTER ===== */
+#character {
+    position: relative;
+    z-index: 10;
+    transition: transform 0.5s ease;
+}
+
+/* Stress level classes applied via JS */
+#character.stress-0 { animation: idleRelax 2s ease-in-out infinite; }
+#character.stress-1 { animation: idleLight 1.8s ease-in-out infinite; }
+#character.stress-2 { animation: holdStrain 1.2s ease-in-out infinite; }
+#character.stress-3 { animation: holdStruggle 0.8s ease-in-out infinite; }
+#character.stress-4 { animation: holdDesperate 0.4s ease-in-out infinite; }
+
+@keyframes idleRelax {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+@keyframes idleLight {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+}
+
+@keyframes holdStrain {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(1px) rotate(-0.5deg); }
+    75% { transform: translateY(1px) rotate(0.5deg); }
+}
+
+@keyframes holdStruggle {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    20% { transform: translateY(2px) rotate(-1deg); }
+    40% { transform: translateY(0px) rotate(0.8deg); }
+    60% { transform: translateY(3px) rotate(-0.8deg); }
+    80% { transform: translateY(1px) rotate(1deg); }
+}
+
+@keyframes holdDesperate {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    15% { transform: translateY(3px) rotate(-1.5deg); }
+    30% { transform: translateY(1px) rotate(1.2deg); }
+    45% { transform: translateY(4px) rotate(-1deg); }
+    60% { transform: translateY(0px) rotate(1.5deg); }
+    75% { transform: translateY(3px) rotate(-1.2deg); }
+    90% { transform: translateY(1px) rotate(0.8deg); }
 }
 
 .character-body {
     position: relative;
-    width: 60px;
-    height: 100px;
+    width: 70px;
+    height: 110px;
 }
 
+/* ===== SWEAT DROPS ===== */
+.sweat {
+    position: absolute;
+    width: 5px;
+    height: 8px;
+    background: #64b5f6;
+    border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+    opacity: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.stress-2 .sweat-1,
+.stress-3 .sweat-1, .stress-3 .sweat-2,
+.stress-4 .sweat-1, .stress-4 .sweat-2, .stress-4 .sweat-3 {
+    opacity: 1;
+}
+
+.sweat-1 {
+    top: 5px;
+    left: -2px;
+    animation: sweatDrop 1.5s ease-in infinite;
+}
+
+.sweat-2 {
+    top: 8px;
+    right: -4px;
+    animation: sweatDrop 1.8s ease-in infinite 0.5s;
+}
+
+.sweat-3 {
+    top: 15px;
+    left: -6px;
+    animation: sweatDrop 1.3s ease-in infinite 1s;
+}
+
+@keyframes sweatDrop {
+    0% { opacity: 0; transform: translateY(0); }
+    20% { opacity: 0.9; }
+    100% { opacity: 0; transform: translateY(35px); }
+}
+
+/* ===== HARD HAT ===== */
 .hard-hat {
     position: absolute;
     top: -8px;
-    left: 5px;
+    left: 10px;
     width: 50px;
     height: 20px;
     background: #ffc107;
@@ -149,10 +237,11 @@ body {
     border-radius: 3px;
 }
 
+/* ===== HEAD ===== */
 .head {
     position: absolute;
     top: 8px;
-    left: 10px;
+    left: 15px;
     width: 40px;
     height: 35px;
     background: #ffcc80;
@@ -160,44 +249,169 @@ body {
     z-index: 2;
 }
 
+/* Stress makes face redder */
+.stress-3 .head,
+.stress-4 .head {
+    background: #ffb74d;
+}
+
+/* ===== EYES ===== */
 .eye {
     position: absolute;
     top: 10px;
-    width: 7px;
-    height: 9px;
-    background: #333;
+    width: 9px;
+    height: 10px;
+    background: #fff;
     border-radius: 50%;
-    animation: blink 4s ease-in-out infinite;
+    overflow: hidden;
 }
 
-.left-eye { left: 8px; }
-.right-eye { right: 8px; }
+.left-eye { left: 7px; }
+.right-eye { right: 7px; }
+
+.pupil {
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 5px;
+    background: #333;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+/* Stress 0: Normal blinking */
+.stress-0 .eye { animation: blink 4s ease-in-out infinite; }
+
+/* Stress 1: Eyes look up at boulders */
+.stress-1 .pupil { bottom: auto; top: 1px; }
+.stress-1 .eye { animation: blinkWorried 3s ease-in-out infinite; }
+
+/* Stress 2: Wide eyes, looking up */
+.stress-2 .eye { width: 10px; height: 12px; }
+.stress-2 .pupil { bottom: auto; top: 0px; width: 4px; height: 4px; }
+
+/* Stress 3: Dilated pupils, frantic */
+.stress-3 .eye { width: 11px; height: 13px; top: 8px; }
+.stress-3 .pupil { width: 3px; height: 3px; bottom: auto; top: 0px; animation: franticLook 0.8s ease-in-out infinite; }
+
+/* Stress 4: Maximum panic eyes */
+.stress-4 .eye { width: 12px; height: 14px; top: 7px; }
+.stress-4 .pupil { width: 2px; height: 2px; bottom: auto; top: 0px; animation: panicLook 0.4s ease-in-out infinite; }
 
 @keyframes blink {
     0%, 45%, 55%, 100% { transform: scaleY(1); }
     50% { transform: scaleY(0.1); }
 }
 
+@keyframes blinkWorried {
+    0%, 40%, 48%, 100% { transform: scaleY(1); }
+    44% { transform: scaleY(0.1); }
+}
+
+@keyframes franticLook {
+    0%, 100% { transform: translateX(-50%) translateX(-1px); }
+    50% { transform: translateX(-50%) translateX(1px); }
+}
+
+@keyframes panicLook {
+    0%, 100% { transform: translateX(-50%) translateX(-2px); }
+    25% { transform: translateX(-50%) translateX(1px) translateY(1px); }
+    50% { transform: translateX(-50%) translateX(2px); }
+    75% { transform: translateX(-50%) translateX(-1px) translateY(-1px); }
+}
+
+/* ===== STRESS LINES (near eyes) ===== */
+.stress-line {
+    position: absolute;
+    width: 6px;
+    height: 2px;
+    background: #c97c3a;
+    border-radius: 1px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.stress-line-l { top: 12px; left: 1px; transform: rotate(-15deg); }
+.stress-line-r { top: 12px; right: 1px; transform: rotate(15deg); }
+
+.stress-3 .stress-line, .stress-4 .stress-line { opacity: 1; }
+
+/* ===== MOUTH ===== */
 .mouth {
     position: absolute;
-    bottom: 8px;
+    bottom: 7px;
     left: 50%;
     transform: translateX(-50%);
     width: 12px;
     height: 5px;
     background: #e57373;
     border-radius: 0 0 6px 6px;
+    transition: all 0.3s ease;
 }
 
+/* Stress 0: Slight smile */
+.stress-0 .mouth {
+    width: 10px;
+    height: 4px;
+    border-radius: 0 0 6px 6px;
+    background: #e57373;
+}
+
+/* Stress 1: Neutral/tight */
+.stress-1 .mouth {
+    width: 8px;
+    height: 2px;
+    border-radius: 1px;
+    background: #d4837a;
+}
+
+/* Stress 2: Grimace */
+.stress-2 .mouth {
+    width: 14px;
+    height: 3px;
+    border-radius: 1px;
+    background: #c97a6f;
+    bottom: 6px;
+}
+
+/* Stress 3: Gritting teeth */
+.stress-3 .mouth {
+    width: 14px;
+    height: 5px;
+    border-radius: 2px;
+    background: #333;
+    bottom: 5px;
+    box-shadow: inset 0 -2px 0 #fff;
+}
+
+/* Stress 4: Open mouth yelling */
+.stress-4 .mouth {
+    width: 12px;
+    height: 10px;
+    border-radius: 50%;
+    background: #333;
+    bottom: 3px;
+    animation: yell 0.6s ease-in-out infinite;
+}
+
+@keyframes yell {
+    0%, 100% { height: 10px; }
+    50% { height: 7px; }
+}
+
+/* ===== TORSO ===== */
 .torso {
     position: absolute;
     top: 38px;
-    left: 12px;
+    left: 17px;
     width: 36px;
     height: 30px;
     background: #42a5f5;
     border-radius: 5px;
     z-index: 1;
+    transition: all 0.3s ease;
 }
 
 .torso::after {
@@ -212,37 +426,123 @@ body {
     border-radius: 2px;
 }
 
+/* Higher stress = hunched torso */
+.stress-3 .torso, .stress-4 .torso {
+    height: 27px;
+    top: 40px;
+}
+
+/* ===== ARMS (raised to hold boulders) ===== */
 .arm {
     position: absolute;
-    top: 40px;
+    top: 36px;
     width: 12px;
-    height: 30px;
+    height: 32px;
     background: #ffcc80;
     border-radius: 6px;
-    z-index: 0;
-    transform-origin: top center;
+    z-index: 4;
+    transform-origin: bottom center;
+    transition: transform 0.5s ease;
 }
 
-.left-arm {
+.hand {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    background: #ffcc80;
+    border-radius: 50%;
+}
+
+/* Stress 0: Arms relaxed, slightly raised */
+.stress-0 .left-arm {
     left: 2px;
-    animation: swingLeft 2s ease-in-out infinite;
+    transform: rotate(-30deg);
+    animation: armRelaxL 2s ease-in-out infinite;
 }
-
-.right-arm {
+.stress-0 .right-arm {
     right: 2px;
-    animation: swingRight 2s ease-in-out infinite;
+    transform: rotate(30deg);
+    animation: armRelaxR 2s ease-in-out infinite;
 }
 
-@keyframes swingLeft {
-    0%, 100% { transform: rotate(5deg); }
-    50% { transform: rotate(-5deg); }
+@keyframes armRelaxL {
+    0%, 100% { transform: rotate(-30deg); }
+    50% { transform: rotate(-35deg); }
 }
 
-@keyframes swingRight {
-    0%, 100% { transform: rotate(-5deg); }
-    50% { transform: rotate(5deg); }
+@keyframes armRelaxR {
+    0%, 100% { transform: rotate(30deg); }
+    50% { transform: rotate(35deg); }
 }
 
+/* Stress 1: Arms raised higher */
+.stress-1 .left-arm {
+    left: 0px;
+    transform: rotate(-60deg);
+}
+.stress-1 .right-arm {
+    right: 0px;
+    transform: rotate(60deg);
+}
+
+/* Stress 2: Arms nearly straight up, slight tremor */
+.stress-2 .left-arm {
+    left: 0px;
+    transform: rotate(-80deg);
+    animation: armTremor 0.6s ease-in-out infinite;
+}
+.stress-2 .right-arm {
+    right: 0px;
+    transform: rotate(80deg);
+    animation: armTremor 0.6s ease-in-out infinite 0.1s;
+}
+
+/* Stress 3: Arms fully up, shaking */
+.stress-3 .left-arm {
+    left: 2px;
+    transform: rotate(-100deg);
+    animation: armShake 0.3s ease-in-out infinite;
+}
+.stress-3 .right-arm {
+    right: 2px;
+    transform: rotate(100deg);
+    animation: armShake 0.3s ease-in-out infinite 0.05s;
+}
+
+/* Stress 4: Arms buckling, body collapsing */
+.stress-4 .left-arm {
+    left: 2px;
+    transform: rotate(-110deg);
+    animation: armBuckle 0.2s ease-in-out infinite;
+}
+.stress-4 .right-arm {
+    right: 2px;
+    transform: rotate(110deg);
+    animation: armBuckle 0.2s ease-in-out infinite 0.05s;
+}
+
+@keyframes armTremor {
+    0%, 100% { transform: rotate(var(--base-rot, -80deg)); }
+    50% { transform: rotate(calc(var(--base-rot, -80deg) + 2deg)); }
+}
+
+@keyframes armShake {
+    0%, 100% { transform: rotate(var(--base-rot, -100deg)); }
+    25% { transform: rotate(calc(var(--base-rot, -100deg) + 3deg)); }
+    75% { transform: rotate(calc(var(--base-rot, -100deg) - 3deg)); }
+}
+
+@keyframes armBuckle {
+    0%, 100% { transform: rotate(var(--base-rot, -110deg)); }
+    25% { transform: rotate(calc(var(--base-rot, -110deg) + 5deg)); }
+    50% { transform: rotate(calc(var(--base-rot, -110deg) - 2deg)); }
+    75% { transform: rotate(calc(var(--base-rot, -110deg) + 4deg)); }
+}
+
+/* ===== LEGS ===== */
 .leg {
     position: absolute;
     bottom: 0;
@@ -251,10 +551,11 @@ body {
     background: #5d4037;
     border-radius: 4px 4px 6px 6px;
     z-index: 0;
+    transition: all 0.5s ease;
 }
 
-.left-leg { left: 12px; }
-.right-leg { right: 12px; }
+.left-leg { left: 15px; }
+.right-leg { right: 15px; }
 
 .leg::after {
     content: '';
@@ -267,6 +568,16 @@ body {
     border-radius: 3px 8px 3px 3px;
 }
 
+/* Stress 2+: Knees start bending */
+.stress-2 .left-leg { height: 25px; }
+.stress-2 .right-leg { height: 25px; }
+
+.stress-3 .left-leg { height: 22px; transform: rotate(-3deg); }
+.stress-3 .right-leg { height: 22px; transform: rotate(3deg); }
+
+.stress-4 .left-leg { height: 18px; transform: rotate(-6deg); }
+.stress-4 .right-leg { height: 18px; transform: rotate(6deg); }
+
 .character-shadow {
     position: absolute;
     bottom: -8px;
@@ -276,29 +587,63 @@ body {
     height: 10px;
     background: rgba(0, 0, 0, 0.3);
     border-radius: 50%;
+    transition: all 0.5s ease;
 }
 
-/* ===== BOULDER FIELD ===== */
-#boulder-field {
+/* Shadow grows wider under stress (being squished down) */
+.stress-2 .character-shadow { width: 55px; }
+.stress-3 .character-shadow { width: 60px; height: 12px; }
+.stress-4 .character-shadow { width: 70px; height: 14px; }
+
+/* ===== STRESS LABEL ===== */
+#stress-label {
     position: absolute;
-    bottom: 25%;
-    left: 25%;
-    width: 45%;
-    height: 35%;
+    bottom: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 6px;
+    color: #aaa;
+    white-space: nowrap;
+    text-shadow: 0 0 4px rgba(0,0,0,0.8);
+    transition: color 0.3s;
+    z-index: 20;
+}
+
+.stress-2 ~ #stress-label,
+.stress-2 + .character-shadow + #stress-label { color: #ffb74d; }
+.stress-3 ~ #stress-label,
+.stress-3 + .character-shadow + #stress-label { color: #ff7043; }
+.stress-4 ~ #stress-label,
+.stress-4 + .character-shadow + #stress-label { color: #ef5350; }
+
+/* ===== BOULDER FIELD (stacked above the man) ===== */
+#boulder-field {
+    position: relative;
+    width: 280px;
+    min-height: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 5px;
+    margin-bottom: -5px;
     z-index: 5;
 }
 
 /* ===== BOULDER ===== */
 .boulder {
-    position: absolute;
+    position: relative;
     cursor: pointer;
     transition: transform 0.2s ease, filter 0.2s ease;
     z-index: 6;
-    animation: boulderAppear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation: boulderDrop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    flex-shrink: 0;
 }
 
 .boulder:hover {
-    transform: scale(1.08);
+    transform: scale(1.08) translateY(-3px);
     filter: brightness(1.2);
     z-index: 20;
 }
@@ -339,27 +684,18 @@ body {
 }
 
 .boulder-shadow {
-    position: absolute;
-    bottom: -6px;
-    left: 50%;
-    transform: translateX(-50%);
-    height: 8px;
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 50%;
+    display: none;
 }
 
 /* Boulder sizes */
-.boulder.small .boulder-shape { width: 55px; height: 50px; }
-.boulder.small .boulder-text { font-size: 7px; }
-.boulder.small .boulder-shadow { width: 45px; }
+.boulder.small .boulder-shape { width: 45px; height: 40px; }
+.boulder.small .boulder-text { font-size: 6px; }
 
-.boulder.medium .boulder-shape { width: 75px; height: 68px; }
-.boulder.medium .boulder-text { font-size: 9px; }
-.boulder.medium .boulder-shadow { width: 60px; }
+.boulder.medium .boulder-shape { width: 65px; height: 58px; }
+.boulder.medium .boulder-text { font-size: 8px; }
 
-.boulder.large .boulder-shape { width: 100px; height: 90px; }
-.boulder.large .boulder-text { font-size: 11px; }
-.boulder.large .boulder-shadow { width: 80px; }
+.boulder.large .boulder-shape { width: 85px; height: 76px; }
+.boulder.large .boulder-text { font-size: 10px; }
 
 /* Merged (grown) boulders */
 .boulder.grown-1 .boulder-shape { transform: scale(1.15); }
@@ -385,14 +721,14 @@ body {
     50% { box-shadow: inset -5px -5px 15px rgba(0,0,0,0.4), inset 3px 3px 10px rgba(255,255,255,0.1), 3px 5px 15px rgba(0,0,0,0.5), 0 0 20px 5px rgba(244, 67, 54, 0.5); }
 }
 
-@keyframes boulderAppear {
-    0% { opacity: 0; transform: translateY(-60px) scale(0.3) rotate(-30deg); }
-    60% { opacity: 1; transform: translateY(10px) scale(1.05) rotate(5deg); }
-    80% { transform: translateY(-5px) scale(0.98) rotate(-2deg); }
+@keyframes boulderDrop {
+    0% { opacity: 0; transform: translateY(-80px) scale(0.5) rotate(-20deg); }
+    50% { opacity: 1; transform: translateY(8px) scale(1.05) rotate(3deg); }
+    70% { transform: translateY(-4px) scale(0.97) rotate(-1deg); }
     100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
 }
 
-/* Crush animation */
+/* Crush animation - flies left toward rubble pit */
 .boulder.crushing {
     animation: crush 1.2s cubic-bezier(0.36, 0, 0.66, -0.56) forwards;
 }
@@ -695,6 +1031,7 @@ body {
 }
 
 #active-count { background: rgba(255, 152, 0, 0.4); }
+#total-weight { background: rgba(244, 67, 54, 0.3); }
 #completed-count { background: rgba(76, 175, 80, 0.4); }
 
 #add-task-btn {
@@ -970,8 +1307,8 @@ body {
 
 /* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
-    #character { left: 12%; }
-    #boulder-field { left: 22%; width: 48%; }
+    #character-boulder-area { left: 50%; }
+    #boulder-field { width: 220px; }
     #machine { right: 1%; }
     .machine-body { width: 120px; height: 140px; }
     .machine-top { width: 90px; left: 15px; }
@@ -979,7 +1316,8 @@ body {
     #top-bar h1 { font-size: 14px; }
     #stats span { font-size: 10px; padding: 4px 10px; }
     #add-task-btn { bottom: 20px; right: 20px; padding: 12px 20px; font-size: 14px; }
-    .boulder.small .boulder-shape { width: 40px; height: 36px; }
-    .boulder.medium .boulder-shape { width: 58px; height: 52px; }
-    .boulder.large .boulder-shape { width: 78px; height: 70px; }
+    .boulder.small .boulder-shape { width: 35px; height: 30px; }
+    .boulder.medium .boulder-shape { width: 50px; height: 44px; }
+    .boulder.large .boulder-shape { width: 65px; height: 58px; }
+    .character-body { width: 55px; height: 90px; }
 }

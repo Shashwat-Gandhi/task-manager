@@ -4,7 +4,6 @@ class BoulderTaskManager {
     constructor() {
         this.tasks = this.loadTasks();
         this.completedTasks = this.loadCompleted();
-        this.boulderPositions = [];
         this.init();
     }
 
@@ -151,8 +150,7 @@ class BoulderTaskManager {
                 existingTask.recurringDays = recurringDays;
             }
 
-            // Reposition since size changed
-            existingTask.position = null;
+            // Reposition since size changed — no longer needed in stacked layout
 
             this.saveTasks();
             this.closeAddModal();
@@ -177,8 +175,7 @@ class BoulderTaskManager {
             sizeValue: this.getSizeValue(priority),
             createdAt: new Date().toISOString(),
             lastSpawnedAt: new Date().toISOString(),
-            mergeCount: 0,
-            position: this.findOpenPosition(priority)
+            mergeCount: 0
         };
 
         this.tasks.push(task);
@@ -189,80 +186,39 @@ class BoulderTaskManager {
         this.updateStats();
     }
 
-    // ===== BOULDER POSITIONING =====
-    findOpenPosition(size) {
-        const fieldEl = document.getElementById('boulder-field');
-        const fieldW = fieldEl.offsetWidth || 500;
-        const fieldH = fieldEl.offsetHeight || 300;
-
-        const sizeMap = { small: 55, medium: 75, large: 100 };
-        const boulderSize = sizeMap[size] || 75;
-        const padding = 10;
-
-        // Try to find a non-overlapping position
-        for (let attempt = 0; attempt < 50; attempt++) {
-            const x = Math.random() * (fieldW - boulderSize - padding * 2) + padding;
-            const y = Math.random() * (fieldH - boulderSize - padding * 2) + padding;
-
-            let overlapping = false;
-            for (const pos of this.boulderPositions) {
-                const dx = x - pos.x;
-                const dy = y - pos.y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < (boulderSize + pos.size) / 2 + padding) {
-                    overlapping = true;
-                    break;
-                }
-            }
-
-            if (!overlapping) {
-                this.boulderPositions.push({ x, y, size: boulderSize });
-                return { x, y };
-            }
-        }
-
-        // Fallback: just place it somewhere
-        const x = Math.random() * (fieldW - boulderSize);
-        const y = Math.random() * (fieldH - boulderSize);
-        this.boulderPositions.push({ x, y, size: boulderSize });
-        return { x, y };
-    }
-
-    // ===== BOULDER RENDERING =====
+    // ===== BOULDER RENDERING (stacked above the man) =====
     renderBoulders() {
         const field = document.getElementById('boulder-field');
         field.innerHTML = '';
-        this.boulderPositions = [];
 
-        this.tasks.forEach((task) => {
+        const visibleTasks = this.tasks.filter(t => !t.hiddenUntil);
+
+        // Sort: bigger boulders at the bottom of the stack
+        const sorted = [...visibleTasks].sort((a, b) => {
+            const aVal = a.sizeValue || this.getSizeValue(a.priority);
+            const bVal = b.sizeValue || this.getSizeValue(b.priority);
+            return bVal - aVal;
+        });
+
+        sorted.forEach((task) => {
             // Ensure sizeValue exists (migration for old tasks)
             if (!task.sizeValue) {
                 task.sizeValue = this.getSizeValue(task.priority);
             }
             const effective = this.getEffectiveSize(task.sizeValue);
 
-            if (!task.position) {
-                task.position = this.findOpenPosition(effective.displaySize);
-            } else {
-                const sizeMap = { small: 55, medium: 75, large: 100 };
-                this.boulderPositions.push({
-                    x: task.position.x,
-                    y: task.position.y,
-                    size: sizeMap[effective.displaySize] || 75
-                });
-            }
-
             const boulder = document.createElement('div');
             const growClass = effective.growLevel > 0 ? ` grown-${effective.growLevel}` : '';
             const overdueClass = this.isOverdue(task) ? ' overdue' : '';
             boulder.className = `boulder ${effective.displaySize} cat-${task.category}${growClass}${overdueClass}`;
-            boulder.style.left = `${task.position.x}px`;
-            boulder.style.top = `${task.position.y}px`;
             boulder.dataset.taskId = task.id;
 
-            // Random slight rotation for natural look
-            const rotation = (Math.random() - 0.5) * 10;
+            // Slight random rotation for natural stacking look
+            const rotation = (Math.random() - 0.5) * 15;
             boulder.style.transform = `rotate(${rotation}deg)`;
+            // Slight random horizontal offset for messy pile look
+            const offsetX = (Math.random() - 0.5) * 20;
+            boulder.style.marginLeft = `${offsetX}px`;
 
             boulder.innerHTML = `
                 <div class="boulder-shape">
@@ -276,6 +232,46 @@ class BoulderTaskManager {
         });
 
         this.saveTasks();
+        this.updateStressLevel();
+    }
+
+    // ===== STRESS LEVEL SYSTEM =====
+    updateStressLevel() {
+        const visibleTasks = this.tasks.filter(t => !t.hiddenUntil);
+        const totalWeight = visibleTasks.reduce((sum, t) => sum + (t.sizeValue || this.getSizeValue(t.priority)), 0);
+
+        // Determine stress level (0-4) based on total weight
+        let stress = 0;
+        if (totalWeight === 0) stress = 0;
+        else if (totalWeight <= 3) stress = 1;
+        else if (totalWeight <= 8) stress = 2;
+        else if (totalWeight <= 15) stress = 3;
+        else stress = 4;
+
+        const character = document.getElementById('character');
+        // Remove all stress classes
+        character.classList.remove('stress-0', 'stress-1', 'stress-2', 'stress-3', 'stress-4');
+        character.classList.add(`stress-${stress}`);
+
+        // Update stress label
+        const label = document.getElementById('stress-label');
+        const stressLabels = [
+            "💤 Chillin'",
+            '😊 I got this',
+            '😰 Getting heavy...',
+            '😫 Can\'t hold much longer!',
+            '🆘 HELP ME!'
+        ];
+        label.textContent = stressLabels[stress];
+
+        // Also set CSS custom properties for arm animations
+        const leftArm = character.querySelector('.left-arm');
+        const rightArm = character.querySelector('.right-arm');
+        if (leftArm && rightArm) {
+            const rotations = ['-30deg', '-60deg', '-80deg', '-100deg', '-110deg'];
+            leftArm.style.setProperty('--base-rot', rotations[stress]);
+            rightArm.style.setProperty('--base-rot', rotations[stress].replace('-', ''));
+        }
     }
 
     truncate(str, len) {
@@ -371,7 +367,6 @@ class BoulderTaskManager {
             if (task.recurringDays > 0) {
                 task.mergeCount = 0;
                 task.lastSpawnedAt = new Date().toISOString();
-                task.position = null; // Reposition next render
                 // The recurring engine will re-spit it after the interval
                 // For now, hide it until next spawn
                 this.tasks = this.tasks.filter(t => t.id !== taskId);
@@ -383,7 +378,6 @@ class BoulderTaskManager {
                     lastSpawnedAt: new Date().toISOString(),
                     mergeCount: 0,
                     sizeValue: this.getSizeValue(task.priority),
-                    position: null,
                     hiddenUntil: new Date(Date.now() + task.recurringDays * 24 * 60 * 60 * 1000).toISOString()
                 };
                 this.tasks.push(newTask);
@@ -452,7 +446,6 @@ class BoulderTaskManager {
                 const unhideTime = new Date(task.hiddenUntil);
                 if (now >= unhideTime) {
                     delete task.hiddenUntil;
-                    task.position = null;
                     changed = true;
                     this.triggerMachineAnimation();
                 }
@@ -471,7 +464,6 @@ class BoulderTaskManager {
                 const effective = this.getEffectiveSize(task.sizeValue);
                 task.priority = effective.displaySize;
                 task.lastSpawnedAt = now.toISOString();
-                task.position = null; // Reposition since size changed
                 changed = true;
                 this.triggerMachineAnimation();
 
@@ -497,7 +489,9 @@ class BoulderTaskManager {
     // ===== STATS =====
     updateStats() {
         const visibleTasks = this.tasks.filter(t => !t.hiddenUntil);
+        const totalWeight = visibleTasks.reduce((sum, t) => sum + (t.sizeValue || this.getSizeValue(t.priority)), 0);
         document.getElementById('active-count').textContent = `${visibleTasks.length} Active`;
+        document.getElementById('total-weight').textContent = `⚖️ ${totalWeight}`;
         document.getElementById('completed-count').textContent = `${this.completedTasks.length} Crushed`;
     }
 
@@ -565,58 +559,6 @@ class BoulderTaskManager {
         document.getElementById('rubble-overlay').classList.add('hidden');
     }
 }
-
-// ===== Filter hidden tasks from rendering =====
-const originalRender = BoulderTaskManager.prototype.renderBoulders;
-BoulderTaskManager.prototype.renderBoulders = function () {
-    const field = document.getElementById('boulder-field');
-    field.innerHTML = '';
-    this.boulderPositions = [];
-
-    const visibleTasks = this.tasks.filter(t => !t.hiddenUntil);
-
-    visibleTasks.forEach((task) => {
-        // Ensure sizeValue exists (migration for old tasks)
-        if (!task.sizeValue) {
-            task.sizeValue = this.getSizeValue(task.priority);
-        }
-        const effective = this.getEffectiveSize(task.sizeValue);
-
-        if (!task.position) {
-            task.position = this.findOpenPosition(effective.displaySize);
-        } else {
-            const sizeMap = { small: 55, medium: 75, large: 100 };
-            this.boulderPositions.push({
-                x: task.position.x,
-                y: task.position.y,
-                size: sizeMap[effective.displaySize] || 75
-            });
-        }
-
-        const boulder = document.createElement('div');
-        const growClass = effective.growLevel > 0 ? ` grown-${effective.growLevel}` : '';
-        const overdueClass = this.isOverdue(task) ? ' overdue' : '';
-        boulder.className = `boulder ${effective.displaySize} cat-${task.category}${growClass}${overdueClass}`;
-        boulder.style.left = `${task.position.x}px`;
-        boulder.style.top = `${task.position.y}px`;
-        boulder.dataset.taskId = task.id;
-
-        const rotation = (Math.random() - 0.5) * 10;
-        boulder.style.transform = `rotate(${rotation}deg)`;
-
-        boulder.innerHTML = `
-            <div class="boulder-shape">
-                <span class="boulder-text">${this.truncate(task.name, 20)}</span>
-            </div>
-            <div class="boulder-shadow"></div>
-        `;
-
-        boulder.addEventListener('click', () => this.openTaskDetail(task.id));
-        field.appendChild(boulder);
-    });
-
-    this.saveTasks();
-};
 
 // ===== START THE APP =====
 document.addEventListener('DOMContentLoaded', () => {
